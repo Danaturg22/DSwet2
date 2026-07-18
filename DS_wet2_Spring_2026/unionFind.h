@@ -33,6 +33,7 @@ public:
         return hash.insert(tmp);
     }
     void unions(T val1, T val2);
+    void orderdUnion(T val1, T val2);
     T find(T val);
 };
 
@@ -69,6 +70,16 @@ void UnionFind<T>::unions(T val1, T val2) {
             base1->parent = base2;
             base2->treeSize += base1->treeSize;
         }
+    }
+}
+
+template<typename T>
+void UnionFind<T>::orderdUnion(T val1, T val2) {
+    Node* base1 = this->prePrivateFind(val1);
+    Node* base2 = this->prePrivateFind(val2);
+    if(base1 != base2) {
+        base2->parent = base1;
+        base1->treeSize += base2->treeSize;
     }
 }
 

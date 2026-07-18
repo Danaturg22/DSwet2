@@ -13,6 +13,9 @@
 #ifndef RACENION26B2_H_
 #define RACENION26B2_H_
 #include "wet2util.h"
+#include "hashTable.h"
+#include "unionFind.h"
+#include "forNow.h"
 
 
 class Racenion {
@@ -20,7 +23,9 @@ private:
 	//
 	// Here you may add anything you need to implement your Racenion class
 	//
-
+	HashTable<Contestant> contestants;//important note: never delete contestant from hash, just change isActive
+	UnionFind<Team*> teams;
+	Tree<Team*> teamsTree;
 public:
 	// <DO-NOT-MODIFY> {
 

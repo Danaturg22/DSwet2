@@ -30,9 +30,11 @@ public:
         delete []arr;
         delete []statusArr;
     }
+    int getSize(){return arrSize;}
     StatusType init(int size);
     StatusType insert(T& val);
     StatusType remove(T& val);
+    StatusType joinTables(HashTable other);
     T* find(T key);
 };
 
@@ -146,6 +148,22 @@ StatusType HashTable<T>::remove(T& val) {
     lfactor = (float) arrCount/arrSize;
     if(lfactor <= 0.25) {
         return decSize();
+    }
+    return StatusType::SUCCESS;
+}
+
+template<typename T>
+StatusType HashTable<T>::joinTables(HashTable other) {
+    T tmp;
+    StatusType status;
+    for(int i = 0; i < other.getSize(); i++) {
+        if(other.statusArr[i] == 1) {
+            tmp = other.arr[i];
+            status = this->insert(tmp);
+            if(status != StatusType::SUCCESS) {
+                return status;
+            }
+        }
     }
     return StatusType::SUCCESS;
 }
