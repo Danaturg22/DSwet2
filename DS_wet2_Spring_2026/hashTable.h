@@ -1,14 +1,10 @@
-//
-// Created by User on 13/07/2026.
-//
+
 #pragma once
 #ifndef HASHTABLE_H
 #define HASHTABLE_H
 #include <functional>
 
 #include "wet2util.h"
-
-#endif //HASHTABLE_H
 
 template <typename T> class HashTable {
 private:
@@ -174,3 +170,5 @@ T* HashTable<T>::find(T key) {
     }
     return nullptr;
 }
+
+#endif //HASHTABLE_H
