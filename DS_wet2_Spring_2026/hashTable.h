@@ -13,48 +13,164 @@
 template <typename T> class HashTable {
 private:
     T* arr = nullptr;
-    int factor = 97;//guess we won't have more contestents
+    int* statusArr = nullptr;//to know the status of every cell in arr. 1=full, 0=empty, -1= deleted
+    float lfactor;
     int arrSize;
     int arrCount;
-    int privateHash(T key){return std::hash(key)%factor;}
-    void incSize();
-    void decSize();
-    void copyArr();
-    int refactor();
+    unsigned int privateHash(T key, int factor){return std::hash<T>{}(key.getKey()) % factor;}
+    StatusType incSize();
+    StatusType decSize();
+    StatusType copyArr(T* newArr, int newArrSize);
 
 public:
     HashTable() {
-        arr = null;
-        arrSize = factor;
+        arr = nullptr;
+        statusArr = nullptr;
+        arrSize = 0;
         arrCount = 0;
+        lfactor = 0;
     }
     ~HashTable() {
-        delete arr;
+        delete []arr;
+        delete []statusArr;
     }
     StatusType init(int size);
-    void insert(T& val);
-    void remove(T& val);
-    T* find(int index);
+    StatusType insert(T& val);
+    StatusType remove(T& val);
+    T* find(T key);
 };
 
+template<typename T>
+StatusType HashTable<T>::incSize() {
+    T* tmpArr = nullptr;
+    int tmpArrSize = arrSize*2;
+    try {
+        tmpArr = new T[tmpArrSize];
+    }
+    catch(std::bad_alloc) {
+        return StatusType::ALLOCATION_ERROR;
+    }
+    return copyArr(tmpArr, tmpArrSize);
+}
+
+template<typename T>
+StatusType HashTable<T>::decSize() {
+    T* tmpArr = nullptr;
+    int tmpArrSize = arrSize/2;
+    try {
+        tmpArr = new T[tmpArrSize];
+    }
+    catch(std::bad_alloc) {
+        return StatusType::ALLOCATION_ERROR;
+    }
+    return copyArr(tmpArr, tmpArrSize);
+}
+
+template<typename T>
+StatusType HashTable<T>::copyArr(T *newArr, int newArrSize) {
+    int *newStatusArr = nullptr;
+    try {
+        newStatusArr = new int[newArrSize];
+    }
+    catch (std::bad_alloc) {
+        return StatusType::ALLOCATION_ERROR;
+    }
+    for(int i = 0; i < newArrSize; i++) {
+        newStatusArr[i] = 0;
+    }
+    int tmp = 0;
+    for(int i = 0; i < arrSize; i++) {
+        if(statusArr[i]==1) {
+            tmp = privateHash(arr[i],newArrSize);
+            while(newStatusArr[tmp] == 1) {
+                tmp++;
+                if(tmp >= newArrSize) {
+                    tmp = 0;
+                }
+            }
+            newArr[tmp] = arr[i];
+            newStatusArr[tmp] = 1;
+        }
+    }
+    delete []arr;
+    delete []statusArr;
+    arr = newArr;
+    statusArr = newStatusArr;
+    arrSize = newArrSize;
+    lfactor = (float) arrCount/arrSize;
+    return StatusType::SUCCESS;
+}
 
 template<typename T>
 StatusType HashTable<T>::init(int size) {
     try {
         arrSize = size;
         arr = new T[arrSize];
+        statusArr = new int[arrSize];
     }
     catch(std::bad_alloc) {
         return StatusType::ALLOCATION_ERROR;
     }
+    for(int i = 0; i < arrSize; i++) {
+        statusArr[i] = 0;
+    }
+    return StatusType::SUCCESS;
 }
 
 template<typename T>
-void HashTable<T>::insert(T &val) {
-    int index = T.getKey()%factor;
-
-
-    if(arrCount >= arrSize) {
-        incSize();
+StatusType HashTable<T>::insert(T& val) {
+    if(find(val) == nullptr) {//verify no duplications
+        int index = privateHash(val,arrSize);
+        while (statusArr[index] == 1 && index < arrSize) {
+            index++;
+            if(index == arrSize) {
+                index = 0;
+            }
+        }
+        arr[index] = val;
+        statusArr[index] = 1;
+        arrCount++;
+        lfactor = (float) arrCount/arrSize;
+        if(lfactor >= 0.75) {
+            return incSize();
+        }
+        return StatusType::SUCCESS;
     }
+    return StatusType::FAILURE;
+}
+
+template<typename T>
+StatusType HashTable<T>::remove(T& val) {
+    T* tmp = find(val);
+    if(tmp == nullptr) {
+        return StatusType::FAILURE;
+    }
+    statusArr[tmp-arr] = -1;
+    arrCount--;
+    lfactor = (float) arrCount/arrSize;
+    if(lfactor <= 0.25) {
+        return decSize();
+    }
+    return StatusType::SUCCESS;
+}
+
+template<typename T>
+T* HashTable<T>::find(T key) {
+    int index = privateHash(key, arrSize);
+    int saveIndex = index;
+    bool circle = false;
+    while(statusArr[index] != 0) {
+        if(statusArr[index] == 1 && arr[index].getKey() == key.getKey()) {
+            return arr + index;
+        }
+        index++;
+        if(index >= arrSize) {
+            index = 0;
+        }
+        if(index == saveIndex) {
+            circle = true;
+            break;
+        }
+    }
+    return nullptr;
 }
