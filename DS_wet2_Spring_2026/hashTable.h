@@ -34,7 +34,7 @@ public:
     StatusType init(int size);
     StatusType insert(T& val);
     StatusType remove(T& val);
-    StatusType joinTables(HashTable other);
+    StatusType joinTables(HashTable &other);
     T* find(T key);
 };
 
@@ -55,13 +55,16 @@ template<typename T>
 StatusType HashTable<T>::decSize() {
     T* tmpArr = nullptr;
     int tmpArrSize = arrSize/2;
-    try {
-        tmpArr = new T[tmpArrSize];
+    if(tmpArrSize >= 1){
+        try {
+            tmpArr = new T[tmpArrSize];
+        }
+        catch(std::bad_alloc) {
+            return StatusType::ALLOCATION_ERROR;
+        }
+        return copyArr(tmpArr, tmpArrSize);
     }
-    catch(std::bad_alloc) {
-        return StatusType::ALLOCATION_ERROR;
-    }
-    return copyArr(tmpArr, tmpArrSize);
+    return StatusType::SUCCESS;
 }
 
 template<typename T>
@@ -153,7 +156,7 @@ StatusType HashTable<T>::remove(T& val) {
 }
 
 template<typename T>
-StatusType HashTable<T>::joinTables(HashTable other) {
+StatusType HashTable<T>::joinTables(HashTable& other) {
     T tmp;
     StatusType status;
     for(int i = 0; i < other.getSize(); i++) {

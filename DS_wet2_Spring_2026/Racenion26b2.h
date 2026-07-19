@@ -66,7 +66,7 @@ struct TeamByMotiv {
 
 class Racenion {
 private:
-UnionFind<Contestant*>* contestants;
+//UnionFind<Contestant*>* contestants;
 AVL_BST<TeamsById> treeById;
 AVL_BST<TeamByMotiv> treeByMotiv;
 HashTable<ContestantById> contestantByIdHashTable;

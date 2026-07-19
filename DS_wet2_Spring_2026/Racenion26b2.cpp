@@ -10,7 +10,7 @@
 #include "hashTable.h"
 
 Racenion::Racenion() {
-	contestantByIdHashTable.init(16);
+	contestantByIdHashTable.init(23);// normal amount of participantes in amazing race, rounded to close prime number
 }
 
 
@@ -108,8 +108,7 @@ StatusType Racenion::add_contestant(int contestantId,
 	} else {
 		Skill offset;
 		skillsMath(team->team->unionFindRoot->team, offset);
-		newSkillMultiPrev = (offset * team->team->unionFindRoot->skillMultiPrev)
-	* skill;
+		newSkillMultiPrev = (offset * team->team->unionFindRoot->skillMultiPrev)* skill;
 	}
 	std::unique_ptr<Contestant> cont;
 	try {
@@ -367,8 +366,8 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 
       return StatusType::SUCCESS;
   }
-
-Team* Racenion::missionsMath(Team* team, int& missionOffsetOut) {
+/*
+Team* Racenion::missionsMath(Team* team, int& missionOffsetOut) {//for some reason it doesnt work with the reccursion, try with loops
 	if (team->recruitingTeam == nullptr) {
 		missionOffsetOut = 0;
 		return team;
@@ -380,9 +379,31 @@ Team* Racenion::missionsMath(Team* team, int& missionOffsetOut) {
 	team->missionsMath = totalOffset;
 	missionOffsetOut = totalOffset;
 	return root;
+}*/
+Team* Racenion::missionsMath(Team* team, int& missionOffsetOut) {
+	Team* root = team;
+	Team* next = nullptr;
+	int currMath = 0;
+	int totalOffset = 0;
+	while (root->recruitingTeam != nullptr) {
+		totalOffset += root->missionsMath;
+		root = root->recruitingTeam;
+	}
+	Team* curr = team;
+	int calc = 0;
+	while (curr != root) {
+		next = curr->recruitingTeam;
+		currMath = curr->missionsMath;
+		curr->missionsMath = totalOffset - calc;
+		calc += currMath;
+		curr->recruitingTeam = root;
+		curr = next;
+	}
+	missionOffsetOut = totalOffset;
+	return root;
 }
-
-Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {
+/*
+Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {//for some reason it doesnt work with the reccursion, try with loops
 	if (team->recruitingTeam == nullptr) {
 		skillOffset = Skill();
 		return team;
@@ -392,6 +413,29 @@ Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {
 	Skill totalOffset = parentOffset * team->skillMath;
 	team->recruitingTeam = root;
 	team->skillMath = totalOffset;
+	skillOffset = totalOffset;
+	return root;
+}
+*/
+
+Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {
+	Team* root = team;
+	Skill totalOffset = Skill::identity();
+	while (root->recruitingTeam != nullptr) {
+		totalOffset = root->skillMath * totalOffset;
+		root = root->recruitingTeam;
+	}
+	Team* curr = team;
+	Skill ogSkill = Skill::identity();
+	while (curr != root) {
+		Team* next = curr->recruitingTeam;
+		Skill currOrig = curr->skillMath;
+		curr->skillMath = totalOffset * ogSkill.inv();
+		ogSkill = currOrig * ogSkill;
+
+		curr->recruitingTeam = root;
+		curr = next;
+	}
 	skillOffset = totalOffset;
 	return root;
 }
