@@ -5,6 +5,7 @@
 #ifndef HW2_TEAM_H
 #define HW2_TEAM_H
 #include "Contestant.h"
+#include "wet2util.h"
 
 struct Contestant;
 
@@ -15,6 +16,11 @@ struct Team {
     int teamExp;
     int membersAmount;
     Contestant* unionFindRoot;
+    Team* recruitingTeam{};
+    int missionsMath{};
+    Skill skillMath{};
+    Team* nextTeamEver{};
+
 
     Team(int id, int missions, int motivations, int teamXP, int membersAmount, Contestant* unionFindRoot) :
         id(id),  missions(missions), motivations(motivations), teamExp(teamXP), membersAmount(membersAmount) ,

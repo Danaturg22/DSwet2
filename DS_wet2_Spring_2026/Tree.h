@@ -372,6 +372,7 @@ private:
                     while(node != nullptr && node != temp){
                         Node* nextUp = node->parent;
                         balance(node);
+                        updateRank(node);
                         node = nextUp;
                     }
                 }

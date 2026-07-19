@@ -70,7 +70,10 @@ UnionFind<Contestant*>* contestants;
 AVL_BST<TeamsById> treeById;
 AVL_BST<TeamByMotiv> treeByMotiv;
 HashTable<ContestantById> contestantByIdHashTable;
-
+Team* missionsMath(Team* team, int& missionOffset);
+Team* skillsMath(Team* team, Skill& SkillOffset);
+Team* allTeamsHead{};
+Contestant* allContestantsHead{};
 public:
 	// <DO-NOT-MODIFY> {
 
