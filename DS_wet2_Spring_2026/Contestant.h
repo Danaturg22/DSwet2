@@ -38,3 +38,4 @@ struct Contestant {
 };
 
 #endif //HW2_CONTESTANT_H
+
