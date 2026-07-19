@@ -19,6 +19,7 @@ Racenion::~Racenion() {
 	while (t != nullptr) {
 		Team* next = t->nextTeamEver;
 		delete t;
+		t = next;
 	}
 	Contestant* c = allContestantsHead;
 	while (c != nullptr) {
