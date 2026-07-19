@@ -15,17 +15,18 @@ struct Team {
     int motivations;
     int teamExp;
     int membersAmount;
-    Contestant* unionFindRoot;
-    Team* recruitingTeam{};
+    bool isActive;
+    Team* recruitingTeam;
     int missionsMath{};
     Skill skillMath{};
     Team* nextTeamEver{};
+    Skill teamTotalSkill{Skill::identity()};
 
 
     Team(int id, int missions, int motivations, int teamXP, int membersAmount, Contestant* unionFindRoot) :
-        id(id),  missions(missions), motivations(motivations), teamExp(teamXP), membersAmount(membersAmount) ,
-        unionFindRoot(unionFindRoot){}
-    Team(int id) : id(id), missions(0), motivations(0), teamExp(0), membersAmount(0), unionFindRoot(nullptr){}
+        id(id),  missions(missions), motivations(motivations), teamExp(teamXP), membersAmount(membersAmount) , recruitingTeam(nullptr),
+    isActive(true){teamTotalSkill = Skill::identity();skillMath = Skill::identity();}
+    Team(int id) : id(id), missions(0), motivations(0), teamExp(0), membersAmount(0), recruitingTeam(nullptr), isActive(true){teamTotalSkill = Skill::identity();skillMath = Skill::identity();}
 };
 
 #endif //HW2_TEAM_H

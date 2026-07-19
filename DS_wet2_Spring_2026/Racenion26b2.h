@@ -50,30 +50,15 @@ struct TeamByMotiv {
 		return team->id < other.team->id;
 	}
 };
-	struct ContestantById {
-		Contestant* contestant;
-		ContestantById(Contestant* contestant) {
-			this->contestant = contestant;
-		}
-		ContestantById() : contestant(nullptr) {}
-		int getKey() const { return contestant->id; }
-		bool operator==(const ContestantById &other) const { return contestant->id == other.contestant->id;}
-		bool operator>(const ContestantById &other) const { return contestant->id > other.contestant->id; }
-		bool operator<(const ContestantById &other) const { return contestant->id < other.contestant->id; }
-	};
-
-
-
 
 class Racenion {
 private:
 AVL_BST<TeamsById> treeById;
 AVL_BST<TeamByMotiv> treeByMotiv;
-HashTable<ContestantById> contestantByIdHashTable;
+HashTable<Contestant> contestantByIdHashTable;
 Team* missionsMath(Team* team, int& missionOffset);
 Team* skillsMath(Team* team, Skill& SkillOffset);
 Team* allTeamsHead{};
-Contestant* allContestantsHead{};
 public:
 	// <DO-NOT-MODIFY> {
 
