@@ -18,19 +18,6 @@ class AVL_BST {
     };
     Node* root;
     int treeSize;
-    /*
-    bool isExistPrivate(Node* runner, const T& key);
-    Node* insertNoLimits(Node* runner, const T& key);
-    void deleteTree(Node* node);
-    void updateHeight(Node* node);
-    int getHeight(Node* node);
-    int balanceFactor(Node* node);
-    Node* leftRotation(Node* node);
-    Node* rightRotation(Node* node);
-    Node* balance(Node* node);
-    void swapNodeData(Node* source, Node* dest);
-    bool removePrivate(Node* runner, const T& key);
-    */
 
 public:
     AVL_BST() : root(nullptr), treeSize(0) {
@@ -46,10 +33,7 @@ public:
 
     T* find(const T& key) const {
         Node* node =  findPrivate(root, key);
-        if(node == nullptr) {
-            return nullptr;
-        }
-        return &(node->key); //return the found key address (pointer)
+        return &(node->key); //return the found key address (pointer) or nullptr if not found
     }
 
     bool insert(const T& key){
@@ -74,20 +58,20 @@ public:
     }
 
     Node* getRoot() const { return root; }
-    T* getSuccessor(const T& key) const {
+    T* getSon(const T& key) const {
         Node* current = root;
-        Node* successor = nullptr;
+        Node* son = nullptr;
         while(current!= nullptr) {
             if(key < current->key) {
-                successor = current;
+                son = current;
                 current = current->left;
             }
             else {
                 current= current->right;
             }
         }
-        if(successor != nullptr) {
-            return &(successor->key);
+        if(son != nullptr) {
+            return &(son->key);
         }
         return nullptr;
     }
@@ -162,15 +146,15 @@ void setRoot(Node* newRoot) {
         return mergedArray;
     }
 
-Node* buildFromArray(T* arr, int startIndex, int endIndex, Node* parent) {
-        if(startIndex > endIndex) {
+Node* buildFromArray(T* arr, int start, int end, Node* parent) {
+        if(start > end) {
             return nullptr;
         }
-        int newRootIndex = (startIndex+endIndex)/2;
+        int newRootIndex = (start+end)/2;
         Node* newRoot = new Node(arr[newRootIndex]);
         newRoot->parent = parent;
-        newRoot->left = buildFromArray(arr, startIndex, newRootIndex-1, newRoot);
-        newRoot->right = buildFromArray(arr, newRootIndex+1, endIndex, newRoot);
+        newRoot->left = buildFromArray(arr, start, newRootIndex-1, newRoot);
+        newRoot->right = buildFromArray(arr, newRootIndex+1, end, newRoot);
         updateHeight(newRoot);
         updateRank(newRoot);
         return newRoot;
@@ -275,15 +259,6 @@ private:
         updateRank(newRoot);
         return newRoot;
     }
-    /*       for now, we will copy the key in remove func, because swapping is more
-     *       complicated than that (we need to think about parents
-     *       pointers swaps and so....)
-    void swapNodeData(Node* source, Node* dest){
-        T temp = source->key;
-        source->key = dest->key;
-        dest->key = temp;
-    }
-    */
 
     Node* removePrivate(Node* runner, const T& key){
         if(runner == nullptr){

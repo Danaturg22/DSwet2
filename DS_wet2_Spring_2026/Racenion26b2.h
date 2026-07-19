@@ -16,6 +16,7 @@
 #include "wet2util.h"
 #include "Team.h"
 #include "Tree.h"
+#include "hashTable.h"
 
 struct TeamsById {						//so we can compare teams by id
 	Team* team;
@@ -66,7 +67,6 @@ struct TeamByMotiv {
 
 class Racenion {
 private:
-//UnionFind<Contestant*>* contestants;
 AVL_BST<TeamsById> treeById;
 AVL_BST<TeamByMotiv> treeByMotiv;
 HashTable<ContestantById> contestantByIdHashTable;
