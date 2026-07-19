@@ -203,9 +203,8 @@ output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
 	Contestant* contestant = found->contestant;
 	int offset;
 	Team* root = missionsMath(contestant->team, offset);
-	int debug = contestant->initialMissionAmount + (root->missions + offset -
+	return contestant->initialMissionAmount + (root->missions + offset -
 contestant->missedMissionAmount);
-	return debug;
 }
 /*
 output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
