@@ -238,7 +238,6 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 	if (teamInTheTree1->team->membersAmount == 0) {
 		return StatusType::FAILURE;
 	}
-
 	Skill offsetA;
 	skillsMath(teamInTheTree1->team, offsetA);
 	Skill fullSkillA = offsetA * teamInTheTree1->team->teamTotalSkill;
@@ -253,12 +252,18 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 			return StatusType::FAILURE;
 		}
 	}
+	if(teamInTheTree1->team->countSubTeams < teamInTheTree2->team->countSubTeams) {
+		Team* tmp = teamInTheTree1->team;
+		teamInTheTree1->team = teamInTheTree2->team;
+		teamInTheTree2->team = tmp;
+	}
 	teamInTheTree2->team->missionsMath = teamInTheTree2->team->missions - teamInTheTree1->team->missions;
 	teamInTheTree2->team->skillMath = fullSkillA;
 	teamInTheTree2->team->recruitingTeam = teamInTheTree1->team;
 	teamInTheTree1->team->teamExp += teamInTheTree2->team->teamExp;
 	teamInTheTree1->team->membersAmount += teamInTheTree2->team->membersAmount;
 	teamInTheTree1->team->teamTotalSkill = teamInTheTree1->team->teamTotalSkill * teamInTheTree2->team->teamTotalSkill;
+	teamInTheTree1->team->countSubTeams+=teamInTheTree2->team->countSubTeams;
 	TeamByMotiv oldA(teamInTheTree1->team);
 	treeByMotiv.remove(oldA);
 	TeamByMotiv oldB(teamInTheTree2->team);
