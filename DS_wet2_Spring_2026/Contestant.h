@@ -18,7 +18,6 @@ struct Contestant {
     Contestant* parent;
     bool isActiv;
     Team* team{};
-    Contestant* nextContestantEver{};
 
     Contestant(int id, int initialMissionAmount, int missedMissionAmount, int motivation, const Skill &skill,
     const Skill &skillMultiPrev, Contestant* parent, bool isActiv) :

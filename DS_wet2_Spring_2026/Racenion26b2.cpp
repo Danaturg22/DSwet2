@@ -20,13 +20,8 @@ Racenion::~Racenion() {
 		delete t;
 		t = next;
 	}
-	Contestant* c = allContestantsHead;
-	while (c != nullptr) {
-		Contestant* next = c->nextContestantEver;
-		delete c;
-		c = next;
-	}
 }
+
 StatusType Racenion::add_team(int teamId) {
 	if (teamId <= 0) {
 		return StatusType::INVALID_INPUT;
@@ -134,7 +129,6 @@ StatusType Racenion::add_contestant(int contestantId,
 	cont->parent = team->team->unionFindRoot;
 	Contestant* raw = cont.release();
 	team->team->unionFindRoot = raw;
-	raw->nextContestantEver = allContestantsHead;
 	allContestantsHead = raw;
 	return StatusType::SUCCESS;
 }
