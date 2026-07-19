@@ -13,7 +13,7 @@ private:
     float lfactor;
     int arrSize;
     int arrCount;
-    unsigned int privateHash(T key, int factor){return std::hash<T>{}(key.getKey()) % factor;}
+    unsigned int privateHash(T key, int factor){return std::hash<int>{}(key.getKey()) % factor;}
     StatusType incSize();
     StatusType decSize();
     StatusType copyArr(T* newArr, int newArrSize);
@@ -30,9 +30,11 @@ public:
         delete []arr;
         delete []statusArr;
     }
+    int getSize(){return arrSize;}
     StatusType init(int size);
     StatusType insert(T& val);
     StatusType remove(T& val);
+    StatusType joinTables(HashTable &other);
     T* find(T key);
 };
 
@@ -43,7 +45,7 @@ StatusType HashTable<T>::incSize() {
     try {
         tmpArr = new T[tmpArrSize];
     }
-    catch(std::bad_alloc) {
+    catch(const std::bad_alloc&) {
         return StatusType::ALLOCATION_ERROR;
     }
     return copyArr(tmpArr, tmpArrSize);
@@ -53,13 +55,16 @@ template<typename T>
 StatusType HashTable<T>::decSize() {
     T* tmpArr = nullptr;
     int tmpArrSize = arrSize/2;
-    try {
-        tmpArr = new T[tmpArrSize];
+    if(tmpArrSize >= 1){
+        try {
+            tmpArr = new T[tmpArrSize];
+        }
+        catch(const std::bad_alloc&) {
+            return StatusType::ALLOCATION_ERROR;
+        }
+        return copyArr(tmpArr, tmpArrSize);
     }
-    catch(std::bad_alloc) {
-        return StatusType::ALLOCATION_ERROR;
-    }
-    return copyArr(tmpArr, tmpArrSize);
+    return StatusType::SUCCESS;
 }
 
 template<typename T>
@@ -68,7 +73,7 @@ StatusType HashTable<T>::copyArr(T *newArr, int newArrSize) {
     try {
         newStatusArr = new int[newArrSize];
     }
-    catch (std::bad_alloc) {
+    catch (const std::bad_alloc&) {
         return StatusType::ALLOCATION_ERROR;
     }
     for(int i = 0; i < newArrSize; i++) {
@@ -104,7 +109,7 @@ StatusType HashTable<T>::init(int size) {
         arr = new T[arrSize];
         statusArr = new int[arrSize];
     }
-    catch(std::bad_alloc) {
+    catch(const std::bad_alloc&) {
         return StatusType::ALLOCATION_ERROR;
     }
     for(int i = 0; i < arrSize; i++) {
@@ -151,10 +156,25 @@ StatusType HashTable<T>::remove(T& val) {
 }
 
 template<typename T>
+StatusType HashTable<T>::joinTables(HashTable& other) {
+    T tmp;
+    StatusType status;
+    for(int i = 0; i < other.getSize(); i++) {
+        if(other.statusArr[i] == 1) {
+            tmp = other.arr[i];
+            status = this->insert(tmp);
+            if(status != StatusType::SUCCESS) {
+                return status;
+            }
+        }
+    }
+    return StatusType::SUCCESS;
+}
+
+template<typename T>
 T* HashTable<T>::find(T key) {
     int index = privateHash(key, arrSize);
     int saveIndex = index;
-    bool circle = false;
     while(statusArr[index] != 0) {
         if(statusArr[index] == 1 && arr[index].getKey() == key.getKey()) {
             return arr + index;
@@ -164,7 +184,6 @@ T* HashTable<T>::find(T key) {
             index = 0;
         }
         if(index == saveIndex) {
-            circle = true;
             break;
         }
     }
