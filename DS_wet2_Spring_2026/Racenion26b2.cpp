@@ -98,10 +98,8 @@ StatusType Racenion::add_contestant(int contestantId,
 	if (contestantByIdHashTable.find(toCheck) != nullptr){
 		return StatusType::FAILURE;
 	}
-	Skill offset;
-	skillsMath(team->team, offset);
-	Skill newSkillMultiPrev = (offset * team->team->teamTotalSkill) * skill;
-	team->team->teamTotalSkill = team->team->teamTotalSkill * skill;
+	Skill newSkillMultiPrev = team->team->teamTotalSkill * skill;
+	team->team->teamTotalSkill = newSkillMultiPrev;
 	Contestant toInsert(contestantId, team->team, skill, motivation, missionsHad, team->team->missions, newSkillMultiPrev);
 	if (contestantByIdHashTable.insert(toInsert) != StatusType::SUCCESS) {
 		contestantByIdHashTable.remove(toInsert);
@@ -138,11 +136,8 @@ output_t<int> Racenion::duel(int teamId1, int teamId2) {
 	int effective2 = teamInTheTree2->team->teamExp + teamInTheTree2->team->motivations;
 	teamInTheTree1->team->missions ++;
 	teamInTheTree2->team->missions ++;
-	Skill offset1, offset2;
-	skillsMath(teamInTheTree1->team, offset1);
-	skillsMath(teamInTheTree2->team, offset2);
-	Skill skill1 = offset1 * teamInTheTree1->team->teamTotalSkill;
-	Skill skill2 = offset2 * teamInTheTree2->team->teamTotalSkill;
+	const Skill& skill1 = teamInTheTree1->team->teamTotalSkill;
+	const Skill& skill2 = teamInTheTree2->team->teamTotalSkill;
 	if (effective1>effective2) {
 		teamInTheTree1->team->teamExp +=3;
 		return 1;
@@ -176,7 +171,8 @@ output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
 	}
 	int offset;
 	Team* root = missionsMath(found->team, offset);
-	return found->initialMissionAmount + (root->missions + offset - found->missedMissionAmount);
+	Team* live = root->liveTeam;
+	return found->initialMissionAmount + (live->missions + offset - found->missedMissionAmount);
 }
 
 output_t<int> Racenion::get_team_experience(int teamId) {
@@ -210,15 +206,11 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 	if (found == nullptr) {
 		return StatusType::FAILURE;
 	}
-	Team* rootCheck = found->team;
-	while (rootCheck->recruitingTeam != nullptr) {
-		rootCheck = rootCheck->recruitingTeam;
-	}
-	if(rootCheck->isActive == false) {
-		return StatusType::FAILURE;
-	}
 	Skill offset;
 	Team* root = skillsMath(found->team, offset);
+	if (!root->liveTeam->isActive) {
+		return StatusType::FAILURE;
+	}
 	return offset * found->skillMultiPrev;
 }
 
@@ -238,32 +230,48 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 	if (teamInTheTree1->team->membersAmount == 0) {
 		return StatusType::FAILURE;
 	}
-	Skill offsetA;
-	skillsMath(teamInTheTree1->team, offsetA);
-	Skill fullSkillA = offsetA * teamInTheTree1->team->teamTotalSkill;
+	Skill fullSkillA = teamInTheTree1->team->teamTotalSkill;
 	int sumRecruiting = teamInTheTree1->team->teamExp + teamInTheTree1->team->motivations + fullSkillA.getEffectiveSkill();
 	if (teamInTheTree2->team->membersAmount != 0) {
-		Skill offsetB;
-		skillsMath(teamInTheTree2->team, offsetB);
-		Skill fullSkillB = offsetB *teamInTheTree2->team->teamTotalSkill;
 		int sumRecruited = teamInTheTree2->team->teamExp + teamInTheTree2->team->motivations
-			+ fullSkillB.getEffectiveSkill();
+			+ teamInTheTree2->team->teamTotalSkill.getEffectiveSkill();
 		if (sumRecruiting <= sumRecruited) {
 			return StatusType::FAILURE;
 		}
 	}
-	if(teamInTheTree1->team->countSubTeams < teamInTheTree2->team->countSubTeams) {
-		Team* tmp = teamInTheTree1->team;
-		teamInTheTree1->team = teamInTheTree2->team;
-		teamInTheTree2->team = tmp;
+
+	// Union-by-size on the recruit offset-forest (over Team objects, independent of
+	// which team's id survives), so findRoot (path compression alone) stays
+	// O(log*k) amortized instead of O(log k). teamInTheTree1->team / teamInTheTree2->team
+	// themselves are NEVER swapped -- they always remain the actual game identities.
+	Skill dummySkill;
+	Team* rA = skillsMath(teamInTheTree1->team, dummySkill);
+	Team* rB = skillsMath(teamInTheTree2->team, dummySkill);
+
+	int fixM = teamInTheTree2->team->missions - teamInTheTree1->team->missions;
+	Skill fixS = fullSkillA;
+
+	Team* newRoot;
+	if (rA->countSubTeams >= rB->countSubTeams) {
+		rB->missionsMath = rB->missionsMath + fixM - rA->missionsMath;
+		rB->skillMath    = rA->skillMath.inv() * fixS * rB->skillMath;
+		rB->recruitingTeam = rA;
+		rA->countSubTeams += rB->countSubTeams;
+		newRoot = rA;
+	} else {
+		rB->missionsMath = rB->missionsMath + fixM;
+		rB->skillMath    = fixS * rB->skillMath;
+		rA->missionsMath = rA->missionsMath - rB->missionsMath;
+		rA->skillMath    = rB->skillMath.inv() * rA->skillMath;
+		rA->recruitingTeam = rB;
+		rB->countSubTeams += rA->countSubTeams;
+		newRoot = rB;
 	}
-	teamInTheTree2->team->missionsMath = teamInTheTree2->team->missions - teamInTheTree1->team->missions;
-	teamInTheTree2->team->skillMath = fullSkillA;
-	teamInTheTree2->team->recruitingTeam = teamInTheTree1->team;
+	newRoot->liveTeam = teamInTheTree1->team;
+
 	teamInTheTree1->team->teamExp += teamInTheTree2->team->teamExp;
 	teamInTheTree1->team->membersAmount += teamInTheTree2->team->membersAmount;
 	teamInTheTree1->team->teamTotalSkill = teamInTheTree1->team->teamTotalSkill * teamInTheTree2->team->teamTotalSkill;
-	teamInTheTree1->team->countSubTeams+=teamInTheTree2->team->countSubTeams;
 	TeamByMotiv oldA(teamInTheTree1->team);
 	treeByMotiv.remove(oldA);
 	TeamByMotiv oldB(teamInTheTree2->team);
@@ -307,7 +315,7 @@ Team* Racenion::missionsMath(Team* team, int& missionOffset) {
 		curr->recruitingTeam = root;
 		curr = next;
 	}
-	missionOffset = totalMathOffset;
+	missionOffset = totalMathOffset + root->missionsMath;
 	return root;
 }
 
@@ -341,6 +349,6 @@ Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {
 		curr->recruitingTeam = root;
 		curr = next;
 	}
-	skillOffset = totalSkillOffset;
+	skillOffset = root->skillMath * totalSkillOffset;
 	return root;
 }

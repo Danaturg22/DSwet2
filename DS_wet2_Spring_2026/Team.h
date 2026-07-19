@@ -22,6 +22,7 @@ struct Team {
     Team* nextTeamEver{};
     Skill teamTotalSkill{Skill::identity()};
     int countSubTeams = 1;//the team subteam of itself
+    Team* liveTeam = this;//valid only when I am the offset-forest root: which currently-alive team I represent
 
     Team(int id, int missions, int motivations, int teamXP, int membersAmount, Contestant* unionFindRoot) :
         id(id),  missions(missions), motivations(motivations), teamExp(teamXP), membersAmount(membersAmount) , recruitingTeam(nullptr),
