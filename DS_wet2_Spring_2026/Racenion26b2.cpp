@@ -202,8 +202,7 @@ output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
 	Contestant* contestant = found->contestant;
 	int offset;
 	Team* root = missionsMath(contestant->team, offset);
-	return contestant->initialMissionAmount + (root->missions + offset -
-contestant->missedMissionAmount);
+	return contestant->initialMissionAmount + (root->missions + offset - contestant->missedMissionAmount);
 }
 
 output_t<int> Racenion::get_team_experience(int teamId) {
@@ -250,8 +249,7 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 }
 
  StatusType Racenion::recruit(int recruitingTeamId, int recruitedTeamId) {
-	if (recruitingTeamId <= 0 || recruitedTeamId <= 0 || recruitingTeamId ==
-recruitedTeamId) {
+	if (recruitingTeamId <= 0 || recruitedTeamId <= 0 || recruitingTeamId == recruitedTeamId) {
 		return StatusType::INVALID_INPUT;
 }
 	Team team1(recruitingTeamId);
@@ -269,20 +267,13 @@ recruitedTeamId) {
 
 	Skill offsetA;
 	skillsMath(teamInTheTree1->team->unionFindRoot->team, offsetA);
-	Skill fullSkillA = offsetA *
-teamInTheTree1->team->unionFindRoot->skillMultiPrev;
-
-	int sumRecruiting = teamInTheTree1->team->teamExp +
-teamInTheTree1->team->motivations
-		+ fullSkillA.getEffectiveSkill();
-
+	Skill fullSkillA = offsetA * teamInTheTree1->team->unionFindRoot->skillMultiPrev;
+	int sumRecruiting = teamInTheTree1->team->teamExp + teamInTheTree1->team->motivations + fullSkillA.getEffectiveSkill();
 	if (teamInTheTree2->team->membersAmount != 0) {
 		Skill offsetB;
 		skillsMath(teamInTheTree2->team->unionFindRoot->team, offsetB);
-		Skill fullSkillB = offsetB *
-teamInTheTree2->team->unionFindRoot->skillMultiPrev;
-		int sumRecruited = teamInTheTree2->team->teamExp +
-teamInTheTree2->team->motivations
+		Skill fullSkillB = offsetB *teamInTheTree2->team->unionFindRoot->skillMultiPrev;
+		int sumRecruited = teamInTheTree2->team->teamExp + teamInTheTree2->team->motivations
 			+ fullSkillB.getEffectiveSkill();
 		if (sumRecruiting <= sumRecruited) {
 			return StatusType::FAILURE;
@@ -293,12 +284,10 @@ teamInTheTree2->team->motivations
 	teamInTheTree2->team->recruitingTeam = teamInTheTree1->team;
 
 	if (teamInTheTree2->team->unionFindRoot != nullptr) {
-		teamInTheTree1->team->unionFindRoot =
-teamInTheTree2->team->unionFindRoot;
+		teamInTheTree1->team->unionFindRoot = teamInTheTree2->team->unionFindRoot;
 	}
 	teamInTheTree1->team->teamExp += teamInTheTree2->team->teamExp;
-	teamInTheTree1->team->membersAmount +=
-teamInTheTree2->team->membersAmount;
+	teamInTheTree1->team->membersAmount += teamInTheTree2->team->membersAmount;
 	TeamByMotiv oldA(teamInTheTree1->team);
 	treeByMotiv.remove(oldA);
 	TeamByMotiv oldB(teamInTheTree2->team);
