@@ -203,8 +203,9 @@ output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
 	Contestant* contestant = found->contestant;
 	int offset;
 	Team* root = missionsMath(contestant->team, offset);
-	return contestant->initialMissionAmount + (root->missions + offset -
+	int debug = contestant->initialMissionAmount + (root->missions + offset -
 contestant->missedMissionAmount);
+	return debug;
 }
 /*
 output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
@@ -219,7 +220,8 @@ output_t<int> Racenion::get_contestant_missions_number(int contestantId) {
 	}
 	Contestant* contestant = cont->contestant;
 	return contestant->initialMissionAmount + (contestant->team->missions - contestant->missedMissionAmount);
-}
+}*/
+
 /*
 	else {
 		if(contestant->isActive == false) {
@@ -340,8 +342,7 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
           }
       }
 
-      teamInTheTree2->team->missionsMath = teamInTheTree2->team->missions -
-  teamInTheTree1->team->missions;
+	teamInTheTree2->team->missionsMath = teamInTheTree2->team->missions - teamInTheTree1->team->missions;
       teamInTheTree2->team->skillMath = fullSkillA;
       teamInTheTree2->team->recruitingTeam = teamInTheTree1->team;
 
@@ -380,26 +381,33 @@ Team* Racenion::missionsMath(Team* team, int& missionOffsetOut) {//for some reas
 	missionOffsetOut = totalOffset;
 	return root;
 }*/
-Team* Racenion::missionsMath(Team* team, int& missionOffsetOut) {
+Team* Racenion::missionsMath(Team* team, int& missionOffset) {
 	Team* root = team;
 	Team* next = nullptr;
+	Skill totalSkillOffset = Skill::identity();
 	int currMath = 0;
-	int totalOffset = 0;
+	int totalMathOffset = 0;
 	while (root->recruitingTeam != nullptr) {
-		totalOffset += root->missionsMath;
+		totalMathOffset += root->missionsMath;
+		totalSkillOffset = root->skillMath * totalSkillOffset;
 		root = root->recruitingTeam;
 	}
 	Team* curr = team;
+	Skill ogSkill = Skill::identity();
 	int calc = 0;
+	Skill currOrig;
 	while (curr != root) {
 		next = curr->recruitingTeam;
+		currOrig = curr->skillMath;
+		curr->skillMath = totalSkillOffset * ogSkill.inv();
+		ogSkill = currOrig * ogSkill;
 		currMath = curr->missionsMath;
-		curr->missionsMath = totalOffset - calc;
+		curr->missionsMath = totalMathOffset - calc;
 		calc += currMath;
 		curr->recruitingTeam = root;
 		curr = next;
 	}
-	missionOffsetOut = totalOffset;
+	missionOffset = totalMathOffset;
 	return root;
 }
 /*
@@ -420,22 +428,30 @@ Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {//for some reason it
 
 Team* Racenion::skillsMath(Team* team, Skill& skillOffset) {
 	Team* root = team;
-	Skill totalOffset = Skill::identity();
+	Team* next = nullptr;
+	Skill totalSkillOffset = Skill::identity();
+	int currMath = 0;
+	int totalMathOffset = 0;
 	while (root->recruitingTeam != nullptr) {
-		totalOffset = root->skillMath * totalOffset;
+		totalMathOffset += root->missionsMath;
+		totalSkillOffset = root->skillMath * totalSkillOffset;
 		root = root->recruitingTeam;
 	}
 	Team* curr = team;
 	Skill ogSkill = Skill::identity();
+	int calc = 0;
+	Skill currOrig;
 	while (curr != root) {
-		Team* next = curr->recruitingTeam;
-		Skill currOrig = curr->skillMath;
-		curr->skillMath = totalOffset * ogSkill.inv();
+		next = curr->recruitingTeam;
+		currOrig = curr->skillMath;
+		curr->skillMath = totalSkillOffset * ogSkill.inv();
 		ogSkill = currOrig * ogSkill;
-
+		currMath = curr->missionsMath;
+		curr->missionsMath = totalMathOffset - calc;
+		calc += currMath;
 		curr->recruitingTeam = root;
 		curr = next;
 	}
-	skillOffset = totalOffset;
+	skillOffset = totalSkillOffset;
 	return root;
 }

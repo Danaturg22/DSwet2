@@ -45,7 +45,7 @@ StatusType HashTable<T>::incSize() {
     try {
         tmpArr = new T[tmpArrSize];
     }
-    catch(std::bad_alloc) {
+    catch(const std::bad_alloc&) {
         return StatusType::ALLOCATION_ERROR;
     }
     return copyArr(tmpArr, tmpArrSize);
@@ -59,7 +59,7 @@ StatusType HashTable<T>::decSize() {
         try {
             tmpArr = new T[tmpArrSize];
         }
-        catch(std::bad_alloc) {
+        catch(const std::bad_alloc&) {
             return StatusType::ALLOCATION_ERROR;
         }
         return copyArr(tmpArr, tmpArrSize);
@@ -73,7 +73,7 @@ StatusType HashTable<T>::copyArr(T *newArr, int newArrSize) {
     try {
         newStatusArr = new int[newArrSize];
     }
-    catch (std::bad_alloc) {
+    catch (const std::bad_alloc&) {
         return StatusType::ALLOCATION_ERROR;
     }
     for(int i = 0; i < newArrSize; i++) {
@@ -109,7 +109,7 @@ StatusType HashTable<T>::init(int size) {
         arr = new T[arrSize];
         statusArr = new int[arrSize];
     }
-    catch(std::bad_alloc) {
+    catch(const std::bad_alloc&) {
         return StatusType::ALLOCATION_ERROR;
     }
     for(int i = 0; i < arrSize; i++) {
@@ -175,7 +175,6 @@ template<typename T>
 T* HashTable<T>::find(T key) {
     int index = privateHash(key, arrSize);
     int saveIndex = index;
-    bool circle = false;
     while(statusArr[index] != 0) {
         if(statusArr[index] == 1 && arr[index].getKey() == key.getKey()) {
             return arr + index;
@@ -185,7 +184,6 @@ T* HashTable<T>::find(T key) {
             index = 0;
         }
         if(index == saveIndex) {
-            circle = true;
             break;
         }
     }
