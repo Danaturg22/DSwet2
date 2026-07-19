@@ -12,14 +12,64 @@
 
 #ifndef RACENION26B2_H_
 #define RACENION26B2_H_
+#include "Contestant.h"
 #include "wet2util.h"
+#include "Team.h"
+#include "Tree.h"
+
+struct TeamsById {						//so we can compare teams by id
+	Team* team;
+	TeamsById(Team* team) {
+		this->team = team;
+	}
+	bool operator==(const TeamsById &other) const {return team->id == other.team->id;}
+	bool operator>(const TeamsById &other) const {return team->id > other.team->id;}
+	bool operator<(const TeamsById &other) const {return team->id < other.team->id;}
+};
+
+struct TeamByMotiv {
+	//so we can compare teams by motivation
+	Team* team;
+	TeamByMotiv(Team* team) {
+		this->team = team;
+	}
+	bool operator==(const TeamByMotiv &other) const {
+		return team->motivations == other.team->motivations && team->id == other.team->id;
+	}
+	bool operator>(const TeamByMotiv &other) const {
+		if (team->motivations != other.team->motivations) {
+			return team->motivations > other.team->motivations;
+		}
+		return team->id > other.team->id;
+	}
+	bool operator<(const TeamByMotiv &other) const {
+		if (team->motivations != other.team->motivations) {
+			return team->motivations < other.team->motivations;
+		}
+		return team->id < other.team->id;
+	}
+};
+	struct ContestantById {
+		Contestant* contestant;
+		ContestantById(Contestant* contestant) {
+			this->contestant = contestant;
+		}
+		ContestantById() : contestant(nullptr) {}
+		int getKey() const { return contestant->id; }
+		bool operator==(const ContestantById &other) const { return contestant->id == other.contestant->id;}
+		bool operator>(const ContestantById &other) const { return contestant->id > other.contestant->id; }
+		bool operator<(const ContestantById &other) const { return contestant->id < other.contestant->id; }
+	};
+
+
 
 
 class Racenion {
 private:
-	//
-	// Here you may add anything you need to implement your Racenion class
-	//
+UnionFind<Contestant*>* contestants;
+AVL_BST<TeamsById> treeById;
+AVL_BST<TeamByMotiv> treeByMotiv;
+HashTable<ContestantById> contestantByIdHashTable;
 
 public:
 	// <DO-NOT-MODIFY> {
