@@ -239,36 +239,27 @@ output_t<Skill> Racenion::get_partial_team_skill(int contestantId) {
 			return StatusType::FAILURE;
 		}
 	}
-
-	// Union-by-size on the recruit offset-forest (over Team objects, independent of
-	// which team's id survives), so findRoot (path compression alone) stays
-	// O(log*k) amortized instead of O(log k). teamInTheTree1->team / teamInTheTree2->team
-	// themselves are NEVER swapped -- they always remain the actual game identities.
-	Skill dummySkill;
-	Team* rA = skillsMath(teamInTheTree1->team, dummySkill);
-	Team* rB = skillsMath(teamInTheTree2->team, dummySkill);
-
-	int fixM = teamInTheTree2->team->missions - teamInTheTree1->team->missions;
-	Skill fixS = fullSkillA;
-
+	Skill tmpSkill;//union by size from here
+	Team* tmpT1 = skillsMath(teamInTheTree1->team, tmpSkill);
+	Team* tmpT2 = skillsMath(teamInTheTree2->team, tmpSkill);
+	int missionDiff = teamInTheTree2->team->missions - teamInTheTree1->team->missions;
 	Team* newRoot;
-	if (rA->countSubTeams >= rB->countSubTeams) {
-		rB->missionsMath = rB->missionsMath + fixM - rA->missionsMath;
-		rB->skillMath    = rA->skillMath.inv() * fixS * rB->skillMath;
-		rB->recruitingTeam = rA;
-		rA->countSubTeams += rB->countSubTeams;
-		newRoot = rA;
+	if (tmpT1->countSubTeams >= tmpT2->countSubTeams) {
+		tmpT2->missionsMath = tmpT2->missionsMath + missionDiff - tmpT1->missionsMath;
+		tmpT2->skillMath    = tmpT1->skillMath.inv() * fullSkillA * tmpT2->skillMath;
+		tmpT2->recruitingTeam = tmpT1;
+		tmpT1->countSubTeams += tmpT2->countSubTeams;
+		newRoot = tmpT1;
 	} else {
-		rB->missionsMath = rB->missionsMath + fixM;
-		rB->skillMath    = fixS * rB->skillMath;
-		rA->missionsMath = rA->missionsMath - rB->missionsMath;
-		rA->skillMath    = rB->skillMath.inv() * rA->skillMath;
-		rA->recruitingTeam = rB;
-		rB->countSubTeams += rA->countSubTeams;
-		newRoot = rB;
+		tmpT2->missionsMath = tmpT2->missionsMath + missionDiff;
+		tmpT2->skillMath    = fullSkillA * tmpT2->skillMath;
+		tmpT1->missionsMath = tmpT1->missionsMath - tmpT2->missionsMath;
+		tmpT1->skillMath    = tmpT2->skillMath.inv() * tmpT1->skillMath;
+		tmpT1->recruitingTeam = tmpT2;
+		tmpT2->countSubTeams += tmpT1->countSubTeams;
+		newRoot = tmpT2;
 	}
 	newRoot->liveTeam = teamInTheTree1->team;
-
 	teamInTheTree1->team->teamExp += teamInTheTree2->team->teamExp;
 	teamInTheTree1->team->membersAmount += teamInTheTree2->team->membersAmount;
 	teamInTheTree1->team->teamTotalSkill = teamInTheTree1->team->teamTotalSkill * teamInTheTree2->team->teamTotalSkill;
